@@ -60,6 +60,8 @@ Python 3.10 or newer, with numpy, scipy, pandas and matplotlib.
 pip install numpy scipy pandas matplotlib
 ```
 
+The RGB and LCAS scripts in `rebuttal/` also need `opencv-python`.
+
 The dataset is [iBVP](https://doi.org/10.3390/electronics13071334) (Joshi
 and Cho, 2024), which must be obtained from its authors. Some scripts
 additionally need an rPPG-Toolbox preprocessed cache; see below.
@@ -125,6 +127,35 @@ scores as well as the correct one.*
 `stage2_estimates.py` and needs no video access, so the headline
 inflation result can be reproduced in minutes once that table exists.
 
+## Additional analyses (review stage)
+
+Three further analyses test the null more strictly and check that the
+protocol detects a pulse when one is present. Scripts are in `rebuttal/`.
+
+| Analysis | Result |
+|---|---|
+| Cross-participant donor null, full bank (K = 168, 200 random same-condition donor assignments) | oracle 0.914 bpm with own candidates, 0.908 bpm with donor candidates; Δ168 = −0.006 bpm, participant-clustered bootstrap 95% CI [−0.074, 0.060]; own bank better for 11 of 24 participants (Wilcoxon p = 0.86) |
+| RGB positive control (same recordings, regional green means and POS, K = 168) | 0.413 against 0.756 bpm; Δ168 = 0.343 [0.227, 0.472]; own bank better for all 24 participants (p = 1.2e-7); no donor assignment reaches the own bank in RGB, against 124 of 200 in thermal |
+| Identical windows and coverage | on the 4,335 windows valid for all banks, Δ168 = −0.001 bpm; with 5, 10 or 24 valid candidates per window, Δ stays below 0.10 bpm in thermal and reaches 0.73 to 1.32 bpm in RGB |
+| Second thermal dataset (LCAS, five participants, oximeter reference, K = 144) | exact null over all 1,024 cross-participant assignments: 1.186 against 1.091 bpm (p = 0.78) |
+
+The thermal oracle gain is matched by candidates from other participants,
+while the same test separates real from donor candidates in RGB.
+
+| Script | What it does |
+|---|---|
+| `step1_part1_donor168.py` | cross-participant donor null at K = 168 |
+| `step1_analysis.py` | donor null at K = 168 and per signal (K = 24), participant-clustered bootstrap intervals, matched windows, Ku per bank |
+| `step2_extract_rgb.py` | RGB means of the paper's six regions from the iBVP RGB frames |
+| `step2_estimates_rgb.py` | RGB candidate table with the paper's own stage-2 settings and validity rule |
+| `step2_analysis.py` | RGB positive control against thermal with the same null protocol |
+| `step3_lcas.py` | the same protocol on the LCAS thermal dataset, with an exact null |
+
+Run them from the repository root. They read the stage-2 table from
+`data/stage2_estimates.csv` (copy it there from the pipeline output) and
+write to `data/` and `results/`. Set `DATA` (iBVP root) in the two RGB
+scripts and `R` (LCAS root) in `step3_lcas.py` before running.
+
 ## Repository layout
 
 ```
@@ -132,6 +163,7 @@ figures/            the three figures reproduced above
 pipeline/           stage0 to stage4, run in numerical order
 checks/             independent verification scripts
 OMIT_comparison/    comparison against prior work
+rebuttal/           additional analyses: cross-participant null, RGB control, LCAS
 ```
 
 Run the pipeline scripts from inside `pipeline/`. `stage2b_controls.py`
